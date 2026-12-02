@@ -1,0 +1,815 @@
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight, Mail, MapPin, Menu, Phone, Play, X } from 'lucide-react';
+import {
+  AWARDS,
+  CLIENT_BRANDS,
+  FEATURED_CAMPAIGNS,
+  HERO_CAPABILITIES,
+  IMAGES,
+  INTELLECTUAL_PROPERTIES,
+  NAV_LINKS,
+  SERVICE_VERTICALS,
+} from './data/crea8orsData';
+import {
+  ClientLogoMark,
+  Crea8orsLogo,
+  GoldTrophySvg,
+  IpCardVisual,
+  KeyaSethCardArt,
+  SilverTrophySvg,
+} from './components/BrandVisuals';
+import { ActiveModal, Modals } from './components/Modals';
+
+gsap.registerPlugin(ScrollTrigger);
+
+export function App() {
+  const mainRef = useRef<HTMLDivElement>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [modal, setModal] = useState<ActiveModal>({ type: 'none' });
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion || !mainRef.current) return;
+
+    const ctx = gsap.context(() => {
+      // Hero immediate above-the-fold entrance
+      gsap.fromTo(
+        '.hero-corner-bl',
+        { x: -48, y: 32, opacity: 0 },
+        { x: 0, y: 0, opacity: 1, duration: 0.85, ease: 'power3.out', clearProps: 'transform' }
+      );
+      gsap.fromTo(
+        '.hero-corner-br',
+        { x: 40, y: 32, opacity: 0 },
+        { x: 0, y: 0, opacity: 1, duration: 0.85, delay: 0.15, ease: 'power3.out', clearProps: 'transform' }
+      );
+
+      // Section-level GSAP ScrollTrigger fade in / fade out
+      gsap.utils.toArray<HTMLElement>('.gsap-fade-section').forEach((section) => {
+        gsap.fromTo(
+          section,
+          { opacity: 0.15 },
+          {
+            opacity: 1,
+            duration: 0.65,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 90%',
+              end: 'bottom 10%',
+              toggleActions: 'play reverse play reverse',
+            },
+          }
+        );
+      });
+
+      // Corner slide-in animations for inner blocks & cards
+      const corners: Array<{ selector: string; x: number; y: number }> = [
+        { selector: '.corner-tl', x: -46, y: -28 },
+        { selector: '.corner-tr', x: 46, y: -28 },
+        { selector: '.corner-bl', x: -46, y: 34 },
+        { selector: '.corner-br', x: 46, y: 34 },
+      ];
+
+      corners.forEach(({ selector, x, y }) => {
+        gsap.utils.toArray<HTMLElement>(selector).forEach((el, idx) => {
+          gsap.fromTo(
+            el,
+            { x, y, opacity: 0 },
+            {
+              x: 0,
+              y: 0,
+              opacity: 1,
+              duration: 0.72,
+              delay: (idx % 4) * 0.06,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 92%',
+                end: 'bottom 6%',
+                toggleActions: 'play reverse play reverse',
+              },
+            }
+          );
+        });
+      });
+    }, mainRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    item: (typeof NAV_LINKS)[number]
+  ) => {
+    setMobileMenuOpen(false);
+    if (item.modalTrigger === 'insights') {
+      e.preventDefault();
+      setModal({ type: 'insights' });
+      return;
+    }
+    if (item.modalTrigger === 'contact') {
+      e.preventDefault();
+      setModal({ type: 'contact' });
+      return;
+    }
+  };
+
+  const handleCapabilityClick = (cap: string) => {
+    const lower = cap.toLowerCase();
+    if (lower.includes('activation') || lower.includes('retail')) {
+      setModal({ type: 'vertical', vertical: SERVICE_VERTICALS[0] });
+    } else if (lower.includes('events') || lower.includes('content')) {
+      setModal({ type: 'vertical', vertical: SERVICE_VERTICALS[2] });
+    } else if (lower === 'ip') {
+      setModal({ type: 'ips' });
+    }
+  };
+
+  const topRowBrands = CLIENT_BRANDS.filter((b) => b.row === 1);
+  const bottomRowBrands = CLIENT_BRANDS.filter((b) => b.row === 2);
+
+  return (
+    <div ref={mainRef} className="min-h-screen bg-white text-[#1A1A1D] flex flex-col">
+      {/* SEGMENT 1: HEADER / MAIN NAVIGATION */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-neutral-200/80">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-[74px] flex items-center justify-between gap-8">
+          <a href="#top" aria-label="Crea8ors Home" className="shrink-0">
+            <Crea8orsLogo variant="light" showSubline={true} />
+          </a>
+
+          {/* Desktop Nav */}
+          <nav
+            aria-label="Main navigation"
+            className="hidden lg:flex items-center gap-7 xl:gap-9"
+          >
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={(e) => handleNavClick(e, link)}
+                className="font-display font-bold text-[12.5px] tracking-wider text-[#232326] hover:text-[#F97316] transition-colors whitespace-nowrap shrink-0 relative py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-0 hover:after:w-full after:bg-[#F5B800] after:transition-all"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Right CTA + Mobile Menu Toggle */}
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setModal({ type: 'contact', subject: 'New Business Enquiry' })}
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#F5B800] hover:bg-[#eab000] text-[#141416] font-display font-extrabold text-[12px] tracking-wide uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              LET&apos;S TALK
+              <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-neutral-300 text-[#1A1A1D] font-display font-bold text-xs uppercase cursor-pointer"
+            >
+              <span>MENU</span>
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-neutral-200 bg-white px-4 py-4 space-y-2 shadow-lg">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.label}
+                href={link.href}
+                onClick={(e) => handleNavClick(e, link)}
+                className="block py-2.5 px-3 rounded-lg font-display font-bold text-sm text-[#1A1A1D] hover:bg-[#F7F7F8]"
+              >
+                {link.label}
+              </a>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setModal({ type: 'contact', subject: 'New Business Enquiry' });
+              }}
+              className="w-full mt-2 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#F5B800] text-[#141416] font-display font-extrabold text-xs uppercase tracking-wide cursor-pointer"
+            >
+              LET&apos;S TALK
+              <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+            </button>
+          </div>
+        )}
+      </header>
+
+      <main id="top" className="flex-1">
+        {/* SEGMENT 2: HERO BANNER */}
+        <section className="relative w-full bg-[#151414] text-white overflow-hidden">
+          <div className="max-w-[1440px] mx-auto relative min-h-[500px] sm:min-h-[540px] lg:min-h-[560px] flex flex-col justify-between">
+            {/* Background Stage Image on Right */}
+            <div className="absolute inset-0 lg:left-[26%] pointer-events-none">
+              <img
+                src={IMAGES.heroStage}
+                alt="Crea8ors outdoor grand brand experience stage with dramatic lighting and audience"
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover object-center"
+              />
+              {/* Scrim gradient from solid dark charcoal on left to translucent stage photo on right */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#151414] via-[#151414]/88 lg:via-[#151414]/65 to-black/35" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30" />
+            </div>
+
+            {/* Golden-Yellow Diagonal Wedge on Far Right Edge (matches screenshot) */}
+            <div
+              className="hidden md:block absolute right-0 top-0 bottom-0 w-24 lg:w-36 bg-[#F5B800] pointer-events-none z-10"
+              style={{ clipPath: 'polygon(100% 0, 100% 100%, 15% 100%)' }}
+              aria-hidden="true"
+            />
+
+            {/* Hero Content */}
+            <div className="relative z-20 max-w-[1320px] w-full mx-auto px-4 sm:px-6 lg:px-10 pt-10 sm:pt-14 pb-8 flex-1 flex flex-col justify-between">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end my-auto">
+                <div className="lg:col-span-7 hero-corner-bl gsap-will-change">
+                  <div className="w-10 h-1.5 bg-[#F5B800] mb-5" />
+                  <h1 className="font-display font-extrabold text-[34px] sm:text-[46px] lg:text-[54px] leading-[1.06] tracking-tight text-white [text-wrap:balance]">
+                    Ideas That Move People.
+                    <br />
+                    Experiences That
+                    <br />
+                    <span className="text-[#F5B800]">Move Brands.</span>
+                  </h1>
+                  <p className="mt-5 text-[15px] sm:text-[16px] text-neutral-200 max-w-[490px] leading-relaxed font-normal">
+                    We create meaningful connections between brands and people through creativity, experiences and integrated marketing solutions.
+                  </p>
+
+                  <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                    <a
+                      href="#our-work"
+                      className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#F5B800] hover:bg-[#eab000] text-[#141416] font-display font-extrabold text-[12px] tracking-wide uppercase transition-colors whitespace-nowrap shrink-0"
+                    >
+                      EXPLORE OUR WORK
+                      <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+                    </a>
+                    <a
+                      href="#what-we-do"
+                      className="inline-flex items-center justify-center px-5 py-3 rounded-lg border border-white/45 bg-black/30 hover:bg-white/10 text-white font-display font-bold text-[12px] tracking-wide uppercase transition-colors whitespace-nowrap shrink-0"
+                    >
+                      DISCOVER WHAT WE DO
+                    </a>
+                  </div>
+                </div>
+
+                {/* Watch Our Reel Trigger (Bottom-Right area matching screenshot) */}
+                <div className="lg:col-span-5 flex lg:justify-end items-end pb-1 lg:pr-12 hero-corner-br gsap-will-change">
+                  <button
+                    type="button"
+                    onClick={() => setModal({ type: 'reel' })}
+                    className="group inline-flex items-center gap-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-[#F5B800] rounded-full p-1"
+                  >
+                    <span className="w-12 h-12 rounded-full border-2 border-white bg-black/50 group-hover:bg-[#F5B800] group-hover:border-[#F5B800] group-hover:text-[#141416] flex items-center justify-center transition-colors shrink-0">
+                      <Play className="w-5 h-5 fill-current ml-0.5" />
+                    </span>
+                    <span className="font-display font-bold text-[11px] leading-tight uppercase tracking-wider text-white group-hover:text-[#F5B800] transition-colors">
+                      WATCH
+                      <br />
+                      OUR REEL
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Bottom Capabilities Strip inside Hero */}
+              <div className="mt-10 pt-4 border-t border-white/15 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12.5px] font-medium text-neutral-300">
+                {HERO_CAPABILITIES.map((cap, i) => (
+                  <React.Fragment key={cap}>
+                    <button
+                      type="button"
+                      onClick={() => handleCapabilityClick(cap)}
+                      className="hover:text-[#F5B800] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      {cap}
+                    </button>
+                    {i < HERO_CAPABILITIES.length - 1 && (
+                      <span className="text-white/30" aria-hidden="true">
+                        |
+                      </span>
+                    )}
+                  </React.Fragment>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SEGMENT 3: WHO WE ARE — WE THINK BEYOND THE ORDINARY */}
+        <section id="about" className="gsap-fade-section bg-white border-b border-neutral-200/80 overflow-hidden">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-stretch">
+              {/* Left Headline Block */}
+              <div className="lg:col-span-4 py-10 lg:py-12 flex flex-col justify-center corner-tl gsap-will-change">
+                <div className="w-9 h-1.5 bg-[#F5B800] mb-4" />
+                <h2 className="font-display font-extrabold text-[30px] sm:text-[36px] lg:text-[38px] leading-[1.05] tracking-tight text-[#1A1A1D] uppercase [text-wrap:balance]">
+                  WE THINK
+                  <br />
+                  BEYOND THE
+                  <br />
+                  <span className="text-[#F97316]">ORDINARY.</span>
+                </h2>
+              </div>
+
+              {/* Middle Editorial Copy */}
+              <div className="lg:col-span-4 pb-6 lg:py-12 flex flex-col justify-center lg:border-l lg:border-neutral-200 lg:pl-7 corner-bl gsap-will-change">
+                <p className="text-[14.5px] font-medium text-[#222225] leading-relaxed mb-3.5">
+                  Crea8ors is an integrated marketing and brand experience agency that transforms ideas into meaningful consumer connections.
+                </p>
+                <p className="text-[14px] text-neutral-600 leading-relaxed mb-5">
+                  From immersive brand activations and grassroots outreach to integrated brand solutions and digital growth, we help brands engage, connect and create impact.
+                </p>
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setModal({ type: 'about' })}
+                    className="inline-flex items-center gap-1.5 font-display font-extrabold text-[12px] tracking-wider uppercase text-[#F97316] hover:text-[#1A1A1D] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    KNOW MORE ABOUT US
+                    <ArrowUpRight className="w-4 h-4 stroke-[2.5]" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Right Truss + Sculptural 8 Visual */}
+              <div className="lg:col-span-4 relative min-h-[220px] sm:min-h-[260px] lg:min-h-full -mx-4 sm:-mx-6 lg:mx-0 lg:-mr-10 corner-tr gsap-will-change">
+                <div
+                  className="w-full h-full overflow-hidden bg-neutral-900 lg:[clip-path:polygon(14%_0,100%_0,100%_100%,0%_100%)]"
+                >
+                  <img
+                    src={IMAGES.trussEight}
+                    alt="Event truss structure with illuminated golden number 8"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SEGMENT 4: WHAT WE DO — 4 INTEGRATED VERTICALS */}
+        <section id="what-we-do" className="gsap-fade-section bg-white py-12 sm:py-14 overflow-hidden">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
+            {/* Header Row */}
+            <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-5 mb-8 corner-tl gsap-will-change">
+              <div className="flex items-center gap-3.5">
+                <span className="inline-block w-8 h-1.5 bg-[#F5B800] shrink-0" />
+                <h2 className="font-display font-extrabold text-[24px] sm:text-[28px] tracking-tight text-[#1A1A1D] uppercase whitespace-nowrap">
+                  WHAT WE DO
+                </h2>
+              </div>
+              <span className="hidden md:inline-block w-px h-6 bg-neutral-300" aria-hidden="true" />
+              <p className="text-[14.5px] font-medium text-neutral-600">
+                Four integrated verticals. One unified approach to building brands.
+              </p>
+            </div>
+
+            {/* 4 Vertical Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {SERVICE_VERTICALS.map((vertical, index) => {
+                const cornerClass =
+                  index === 0
+                    ? 'corner-bl'
+                    : index === 1
+                      ? 'corner-tl'
+                      : index === 2
+                        ? 'corner-tr'
+                        : 'corner-br';
+
+                return (
+                  <article
+                    key={vertical.id}
+                    onClick={() => setModal({ type: 'vertical', vertical })}
+                    className={`group relative rounded-xl overflow-hidden bg-[#26272B] text-white border-b-4 border-[#F5B800] shadow-sm hover:shadow-xl transition-transform duration-200 hover:-translate-y-1 cursor-pointer flex flex-col justify-between min-h-[340px] ${cornerClass} gsap-will-change`}
+                  >
+                    {/* Top Image */}
+                    <div className="relative h-44 w-full overflow-hidden">
+                      {vertical.image && (
+                        <img
+                          src={vertical.image}
+                          alt={vertical.title}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#26272B] via-[#26272B]/25 to-transparent" />
+                    </div>
+
+                    {/* Card Content */}
+                    <div className="relative z-10 px-5 pb-5 -mt-6 flex-1 flex flex-col justify-between">
+                      <div>
+                        <span className="font-display font-extrabold text-[26px] text-[#F5B800] leading-none block mb-2 tabular-nums">
+                          {vertical.number}
+                        </span>
+                        <h3 className="font-display font-extrabold text-[17px] leading-[1.18] tracking-tight text-white uppercase mb-2">
+                          {vertical.title}
+                        </h3>
+                        <p className="text-[13px] text-neutral-300 leading-snug mb-5">
+                          {vertical.shortDesc}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1.5 font-display font-extrabold text-[11.5px] tracking-wider uppercase text-white group-hover:text-[#F5B800] transition-colors">
+                        EXPLORE MORE
+                        <ArrowUpRight className="w-4 h-4 text-[#F97316] stroke-[2.5]" />
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* SEGMENT 5: FEATURED WORK — CAMPAIGNS THAT MAKE AN IMPACT */}
+        <section id="our-work" className="gsap-fade-section bg-[#F4F4F6] py-12 sm:py-14 border-y border-neutral-200/80 overflow-hidden">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+              {/* Left Intro Column */}
+              <div className="lg:col-span-3 corner-tl gsap-will-change">
+                <div className="w-8 h-1.5 bg-[#F5B800] mb-4" />
+                <h2 className="font-display font-extrabold text-[24px] sm:text-[27px] leading-[1.08] tracking-tight text-[#1A1A1D] uppercase [text-wrap:balance]">
+                  CAMPAIGNS THAT
+                  <br />
+                  MAKE AN <span className="text-[#F97316]">IMPACT.</span>
+                </h2>
+                <p className="mt-3 text-[13.5px] text-neutral-600 leading-relaxed max-w-xs">
+                  A glimpse of the work we do for leading brands across India.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setModal({ type: 'projects' })}
+                  className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-neutral-400 bg-white hover:border-[#1A1A1D] text-[#1A1A1D] font-display font-bold text-[11.5px] tracking-wide uppercase transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  VIEW ALL PROJECTS
+                  <ArrowUpRight className="w-4 h-4 text-[#F97316] stroke-[2.5]" />
+                </button>
+              </div>
+
+              {/* Right 4 Campaign Cards */}
+              <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+                {FEATURED_CAMPAIGNS.map((campaign, idx) => {
+                  const cornerClass =
+                    idx % 2 === 0 ? 'corner-bl' : 'corner-br';
+                  return (
+                    <article
+                      key={campaign.id}
+                      onClick={() => setModal({ type: 'campaign', campaign })}
+                      className={`group cursor-pointer flex flex-col justify-between ${cornerClass} gsap-will-change`}
+                    >
+                      <div>
+                        <div className="relative h-36 sm:h-40 w-full rounded-xl overflow-hidden bg-neutral-900 mb-3 shadow-xs">
+                          {campaign.image ? (
+                            <img
+                              src={campaign.image}
+                              alt={campaign.title}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          ) : (
+                            <KeyaSethCardArt />
+                          )}
+                          {campaign.badgeText && (
+                            <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-white/95 text-[#141416] font-display font-extrabold text-[9.5px] tracking-wider uppercase shadow-xs">
+                              {campaign.badgeText}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="font-display font-bold text-[14.5px] leading-snug text-[#1A1A1D] group-hover:text-[#F97316] transition-colors">
+                          {campaign.title}
+                        </h3>
+                        <p className="mt-1 text-[12.5px] text-neutral-600 leading-snug mb-3">
+                          {campaign.shortDesc}
+                        </p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 font-display font-extrabold text-[11px] tracking-wider uppercase text-[#1A1A1D] group-hover:text-[#F97316] transition-colors">
+                        VIEW CASE STUDY
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#F97316] stroke-[2.5]" />
+                      </span>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SEGMENT 5B: OUR IPs — IDEAS WE OWN. EXPERIENCES WE CREATE. */}
+        <section className="gsap-fade-section bg-white py-10 sm:py-12 border-b border-neutral-200/80 overflow-hidden">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              {/* Left Intro */}
+              <div className="lg:col-span-2 corner-tl gsap-will-change">
+                <div className="w-8 h-1.5 bg-[#F5B800] mb-3" />
+                <h2 className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A1A1D] uppercase leading-tight">
+                  OUR IPs
+                </h2>
+                <p className="mt-2 text-[12.5px] text-neutral-600 leading-snug">
+                  Ideas We Own.
+                  <br />
+                  Experiences We Create.
+                </p>
+              </div>
+
+              {/* 4 IP Cards + 1 Explore Properties Box */}
+              <div className="lg:col-span-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                {INTELLECTUAL_PROPERTIES.map((ip, idx) => (
+                  <button
+                    key={ip.id}
+                    type="button"
+                    onClick={() => setModal({ type: 'ips' })}
+                    className={`h-28 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-transform duration-200 hover:-translate-y-0.5 text-left cursor-pointer ${
+                      idx % 2 === 0 ? 'corner-bl' : 'corner-tr'
+                    } gsap-will-change`}
+                  >
+                    <IpCardVisual variant={ip.variant} title={ip.title} subtitle={ip.subtitle} />
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => setModal({ type: 'ips' })}
+                  className="h-28 rounded-xl border border-neutral-200 bg-white hover:border-[#F97316] hover:bg-[#FFFBF2] px-4 flex flex-col items-start justify-center transition-colors cursor-pointer corner-br gsap-will-change"
+                >
+                  <span className="font-display font-extrabold text-[13px] leading-snug text-[#F97316] uppercase text-left">
+                    EXPLORE
+                    <br />
+                    OUR
+                    <br />
+                    PROPERTIES{' '}
+                    <ArrowUpRight className="inline-block w-3.5 h-3.5 stroke-[2.5] -mt-0.5" />
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SEGMENT 6: OUR CLIENTS — BRANDS THAT TRUST US */}
+        <section className="gsap-fade-section bg-white py-10 sm:py-12 overflow-hidden">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              {/* Left Heading */}
+              <div className="lg:col-span-3 corner-tl gsap-will-change">
+                <div className="w-8 h-1.5 bg-[#F5B800] mb-3" />
+                <h2 className="font-display font-extrabold text-[23px] sm:text-[26px] leading-[1.08] tracking-tight text-[#1A1A1D] uppercase">
+                  BRANDS
+                  <br />
+                  THAT <span className="text-[#F97316]">TRUST US.</span>
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setModal({ type: 'projects' })}
+                  className="mt-3 inline-flex items-center gap-1 font-display font-bold text-[11px] uppercase tracking-wider text-neutral-600 hover:text-[#F97316] transition-colors cursor-pointer"
+                >
+                  EXPLORE OUR ASSOCIATIONS
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#F97316]" />
+                </button>
+              </div>
+
+              {/* Right Logo Rows */}
+              <div className="lg:col-span-9 space-y-5 corner-br gsap-will-change">
+                {/* Row 1: 6 Logos */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 items-center">
+                  {topRowBrands.map((brand, idx) => (
+                    <div
+                      key={brand.id}
+                      className={`flex items-center justify-center py-2 px-2 ${
+                        idx < topRowBrands.length - 1 ? 'md:border-r md:border-neutral-200' : ''
+                      }`}
+                      title={brand.name}
+                    >
+                      <ClientLogoMark id={brand.id} />
+                    </div>
+                  ))}
+                </div>
+
+                {/* Row 2: 5 Logos */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 items-center pt-2">
+                  {bottomRowBrands.map((brand, idx) => (
+                    <div
+                      key={brand.id}
+                      className={`flex items-center justify-center py-2 px-2 ${
+                        idx < bottomRowBrands.length - 1 ? 'md:border-r md:border-neutral-200' : ''
+                      }`}
+                      title={brand.name}
+                    >
+                      <ClientLogoMark id={brand.id} />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SEGMENT 7: CREATIVITY THAT GETS RECOGNISED */}
+        <section className="gsap-fade-section relative bg-[#222427] text-white overflow-hidden">
+          {/* Subtle geometric dark facets matching screenshot */}
+          <div
+            className="absolute inset-0 opacity-25 pointer-events-none"
+            style={{
+              backgroundImage:
+                'linear-gradient(125deg, #2F3237 0%, #1C1D20 45%, #2B2D31 70%, #18191B 100%)',
+            }}
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-9 sm:py-11">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+              {/* Left Title */}
+              <div className="lg:col-span-3 corner-tl gsap-will-change">
+                <div className="w-8 h-1.5 bg-[#F5B800] mb-3" />
+                <h2 className="font-display font-extrabold text-[22px] sm:text-[25px] leading-[1.1] tracking-tight uppercase">
+                  CREATIVITY THAT
+                  <br />
+                  GETS <span className="text-[#F5B800]">RECOGNISED.</span>
+                </h2>
+              </div>
+
+              {/* Award 1 & Award 2 */}
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {AWARDS.map((award, idx) => (
+                  <div
+                    key={award.id}
+                    className={`flex items-center gap-4 ${
+                      idx === 0 ? 'corner-bl' : 'corner-tr'
+                    } gsap-will-change`}
+                  >
+                    {award.tier === 'gold' ? <GoldTrophySvg /> : <SilverTrophySvg />}
+                    <div>
+                      <h3 className="font-display font-bold text-[15px] text-white">
+                        {award.title}
+                      </h3>
+                      <p className="mt-1 text-[12.5px] text-neutral-300 leading-snug max-w-[260px]">
+                        {award.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Right Action Button */}
+              <div className="lg:col-span-2 flex lg:justify-end corner-br gsap-will-change">
+                <button
+                  type="button"
+                  onClick={() => setModal({ type: 'about' })}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-white/55 hover:border-[#F5B800] hover:bg-white/5 text-white font-display font-bold text-[11px] leading-tight uppercase tracking-wide transition-colors cursor-pointer text-left"
+                >
+                  <span>
+                    MORE ABOUT
+                    <br />
+                    CREA<span className="text-[#F5B800]">8</span>ORS
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-[#F97316] shrink-0" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SEGMENT 8: FINAL CTA BANNER */}
+        <section id="contact" className="gsap-fade-section relative bg-[#F5B800] text-[#141416] overflow-hidden">
+          {/* Right Orange Diagonal Block matching screenshot */}
+          <div
+            className="hidden md:block absolute right-0 top-0 bottom-0 w-[38%] lg:w-[34%] bg-[#F97316] pointer-events-none"
+            style={{ clipPath: 'polygon(14% 0, 100% 0, 100% 100%, 0% 100%)' }}
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-9 sm:py-11 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="corner-bl gsap-will-change">
+              <h2 className="font-display font-extrabold text-[23px] sm:text-[28px] lg:text-[31px] leading-tight tracking-tight text-[#141416] [text-wrap:balance]">
+                Have a Brand Challenge? Let&apos;s Create an Impact.
+              </h2>
+              <p className="mt-1.5 text-[14.5px] font-medium text-[#1F1F23]">
+                Let&apos;s collaborate, innovate and create experiences that make your brand matter.
+              </p>
+            </div>
+
+            <div className="shrink-0 corner-br gsap-will-change">
+              <button
+                type="button"
+                onClick={() => setModal({ type: 'contact', subject: 'Brand Challenge & Campaign Brief' })}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white hover:bg-neutral-100 text-[#141416] font-display font-extrabold text-[12.5px] tracking-wide uppercase shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+              >
+                START A CONVERSATION
+                <ArrowUpRight className="w-4 h-4 text-[#F97316] stroke-[2.5]" />
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* SEGMENT 9: FOOTER (Contact / Social Links) */}
+      <footer className="bg-[#161618] text-neutral-300 border-t border-white/10">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-10">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <div className="md:col-span-5">
+              <Crea8orsLogo variant="dark" showSubline={true} />
+              <p className="mt-4 text-xs text-neutral-400 leading-relaxed max-w-sm">
+                Integrated marketing and brand experience agency crafting experiential activations, rural outreach, brand solutions, digital growth, and original IPs across India.
+              </p>
+            </div>
+
+            <div className="md:col-span-3">
+              <h3 className="font-display font-bold text-xs uppercase tracking-wider text-white mb-3">
+                Explore
+              </h3>
+              <ul className="space-y-2 text-xs">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      onClick={(e) => handleNavClick(e, link)}
+                      className="text-neutral-400 hover:text-[#F5B800] transition-colors"
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="md:col-span-4">
+              <h3 className="font-display font-bold text-xs uppercase tracking-wider text-white mb-3">
+                Business Enquiries
+              </h3>
+              <ul className="space-y-2.5 text-xs text-neutral-400">
+                <li className="flex items-center gap-2">
+                  <Mail className="w-3.5 h-3.5 text-[#F5B800] shrink-0" />
+                  <button
+                    type="button"
+                    onClick={() => setModal({ type: 'contact' })}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    hello@crea8ors.in
+                  </button>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Phone className="w-3.5 h-3.5 text-[#F5B800] shrink-0" />
+                  <button
+                    type="button"
+                    onClick={() => setModal({ type: 'contact' })}
+                    className="hover:text-white transition-colors cursor-pointer"
+                  >
+                    Request a Callback
+                  </button>
+                </li>
+                <li className="flex items-center gap-2">
+                  <MapPin className="w-3.5 h-3.5 text-[#F5B800] shrink-0" />
+                  <span>Kolkata · East India &amp; Pan-India Operations</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11.5px] text-neutral-500">
+            <p>© {new Date().getFullYear()} Crea8ors. All rights reserved.</p>
+            <div className="flex items-center gap-5">
+              <button
+                type="button"
+                onClick={() => setModal({ type: 'about' })}
+                className="hover:text-neutral-300 transition-colors cursor-pointer"
+              >
+                About Us
+              </button>
+              <button
+                type="button"
+                onClick={() => setModal({ type: 'ips' })}
+                className="hover:text-neutral-300 transition-colors cursor-pointer"
+              >
+                Our Properties
+              </button>
+              <button
+                type="button"
+                onClick={() => setModal({ type: 'contact' })}
+                className="hover:text-neutral-300 transition-colors cursor-pointer"
+              >
+                Contact
+              </button>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* Interactive Modals */}
+      <Modals modal={modal} setModal={setModal} />
+    </div>
+  );
+}
+
+export default App;
