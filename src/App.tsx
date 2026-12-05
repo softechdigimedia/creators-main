@@ -13,8 +13,6 @@ import {
   SERVICE_VERTICALS,
 } from './data/crea8orsData';
 import {
-  ClientLogoMark,
-  Crea8orsLogo,
   GoldTrophySvg,
   IpCardVisual,
   KeyaSethCardArt,
@@ -25,6 +23,27 @@ import { HomeContactSection } from './components/HomeContactSection';
 import { CareersPage } from './components/CareersPage';
 
 gsap.registerPlugin(ScrollTrigger);
+const ClientLogoImage: React.FC<{ name: string; image: string }> = ({ name, image }) => {
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (imgFailed) {
+    return (
+      <span className="font-display font-bold text-[12px] text-neutral-700 text-center leading-tight px-1">
+        {name}
+      </span>
+    );
+  }
+
+  return (
+    <img
+      src={image}
+      alt={name}
+      referrerPolicy="no-referrer"
+      onError={() => setImgFailed(true)}
+      className="max-h-20 sm:max-h-25 w-auto max-w-[120px] object-contain"
+    />
+  );
+};
 
 export function App() {
   const mainRef = useRef<HTMLDivElement>(null);
@@ -174,8 +193,10 @@ export function App() {
     }
   };
 
-  const topRowBrands = CLIENT_BRANDS.filter((b) => b.row === 1);
-  const bottomRowBrands = CLIENT_BRANDS.filter((b) => b.row === 2);
+const topRowBrands = CLIENT_BRANDS.filter((b) => b.row === 1);
+const bottomRowBrands = CLIENT_BRANDS.filter((b) => b.row === 2);
+const thirdRowBrands = CLIENT_BRANDS.filter((b) => b.row === 3);
+
 
   return (
     <div ref={mainRef} className="min-h-screen bg-white text-[#1A1A1D] flex flex-col">
@@ -581,62 +602,84 @@ export function App() {
         </section>
 
                 {/* SEGMENT 6: OUR CLIENTS — BRANDS THAT TRUST US */}
-        <section className="gsap-fade-section bg-white py-10 sm:py-12 overflow-hidden">
-          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              {/* Left Heading */}
-              <div className="lg:col-span-3 corner-tl gsap-will-change">
-                <div className="w-8 h-1.5 bg-[#F5B800] mb-3" />
-                <h2 className="font-display font-extrabold text-[23px] sm:text-[26px] leading-[1.08] tracking-tight text-[#1A1A1D] uppercase">
-                  BRANDS
-                  <br />
-                  THAT <span className="text-[#F97316]">TRUST US.</span>
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setModal({ type: 'projects' })}
-                  className="mt-3 inline-flex items-center gap-1 font-display font-bold text-[11px] uppercase tracking-wider text-neutral-600 hover:text-[#F97316] transition-colors cursor-pointer"
+
+
+<section className="gsap-fade-section bg-white py-12 sm:py-16 overflow-hidden">
+  <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+
+    {/* Centered Heading */}
+    <div className="corner-tl gsap-will-change text-center mb-10 sm:mb-12">
+      <div className="w-8 h-1.5 bg-[#F5B800] mb-4 mx-auto" />
+
+      <h2 className="font-display font-extrabold text-[26px] sm:text-[32px] leading-[1.08] tracking-tight text-[#1A1A1D] uppercase">
+        BRANDS THAT <span className="text-[#F97316]">TRUST US.</span>
+      </h2>
+
+      <button
+        type="button"
+        onClick={() => setModal({ type: 'projects' })}
+        className="mt-3 inline-flex items-center gap-1 font-display font-bold text-[11px] uppercase tracking-wider text-neutral-600 hover:text-[#F97316] transition-colors cursor-pointer"
+      >
+        EXPLORE OUR ASSOCIATIONS
+        <ArrowUpRight className="w-3.5 h-3.5 text-[#F97316]" />
+      </button>
+    </div>
+
+    {/* Full Width Logo Grid */}
+    <div className="space-y-3 sm:space-y-4 corner-br gsap-will-change">
+
+      {[
+        topRowBrands,
+        bottomRowBrands,
+        thirdRowBrands
+      ].map((rowBrands, rowIdx, allRows) => {
+
+        const startIndex = allRows
+          .slice(0, rowIdx)
+          .reduce((total, row) => total + row.length, 0);
+
+        const totalBrands = allRows.reduce(
+          (total, row) => total + row.length,
+          0
+        );
+
+        return (
+          <div
+            key={rowIdx}
+            className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 items-center"
+          >
+            {rowBrands.map((brand, idx) => {
+              const logoIndex = startIndex + idx;
+
+              return (
+                <div
+                  key={brand.id}
+                  className={`logo-flip flex items-center justify-center min-h-[85px] sm:min-h-[100px] px-3 py-4 border-neutral-200 ${
+                    idx !== rowBrands.length - 1
+                      ? 'border-r'
+                      : ''
+                  }`}
+                  style={{
+                    animationDelay: `${logoIndex * 2}s`,
+                    animationDuration: `${totalBrands * 2}s`,
+                  }}
+                  title={brand.name}
                 >
-                  EXPLORE OUR ASSOCIATIONS
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#F97316]" />
-                </button>
-              </div>
-
-              {/* Right Logo Rows */}
-              <div className="lg:col-span-9 space-y-5 corner-br gsap-will-change">
-                {/* Row 1: 6 Logos */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4 items-center">
-                  {topRowBrands.map((brand, idx) => (
-                    <div
-                      key={brand.id}
-                      className={`flex items-center justify-center py-2 px-2 ${
-                        idx < topRowBrands.length - 1 ? 'md:border-r md:border-neutral-200' : ''
-                      }`}
-                      title={brand.name}
-                    >
-                      <ClientLogoMark id={brand.id} />
-                    </div>
-                  ))}
+                  <ClientLogoImage
+                    name={brand.name}
+                    image={brand.image}
+                  />
                 </div>
-
-                {/* Row 2: 5 Logos */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 items-center pt-2">
-                  {bottomRowBrands.map((brand, idx) => (
-                    <div
-                      key={brand.id}
-                      className={`flex items-center justify-center py-2 px-2 ${
-                        idx < bottomRowBrands.length - 1 ? 'md:border-r md:border-neutral-200' : ''
-                      }`}
-                      title={brand.name}
-                    >
-                      <ClientLogoMark id={brand.id} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+              );
+            })}
           </div>
-        </section>
+        );
+      })}
+
+    </div>
+  </div>
+</section>
+
 
         {/* SEGMENT 5B: OUR IPs — IDEAS WE OWN. EXPERIENCES WE CREATE. */}
         <section className="gsap-fade-section bg-white py-10 sm:py-12 border-b border-neutral-200/80 overflow-hidden">
@@ -859,6 +902,51 @@ export function App() {
                   <span>Kolkata · East India &amp; Pan-India Operations</span>
                 </li>
               </ul>
+               <div className="mt-5 pt-4 border-t border-white/10">
+                <h4 className="font-display font-bold text-xs uppercase tracking-wider text-white mb-3">
+                  Follow Us
+                </h4>
+                <div className="flex items-center gap-3">
+                  <a
+                    href="https://www.facebook.com/share/1Cc34pe8zS/?mibextid=wwXIfr"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Crea8ors on Facebook"
+                    title="Facebook"
+                    className="w-10 h-10 rounded-lg bg-white/5 border border-white/15 text-neutral-300 hover:bg-[#F5B800] hover:border-[#F5B800] hover:text-[#141416] flex items-center justify-center transition-colors"
+                  >
+                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.1 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z" />
+                    </svg>
+                  </a>
+
+                  <a
+                    href="https://www.linkedin.com/company/crea8ors/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Crea8ors on LinkedIn"
+                    title="LinkedIn"
+                    className="w-10 h-10 rounded-lg bg-white/5 border border-white/15 text-neutral-300 hover:bg-[#F5B800] hover:border-[#F5B800] hover:text-[#141416] flex items-center justify-center transition-colors"
+                  >
+                    <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                    </svg>
+                  </a>
+
+                  <a
+                    href="https://www.youtube.com/@Crea8ors_"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Crea8ors on YouTube"
+                    title="YouTube"
+                    className="w-10 h-10 rounded-lg bg-white/5 border border-white/15 text-neutral-300 hover:bg-[#F5B800] hover:border-[#F5B800] hover:text-[#141416] flex items-center justify-center transition-colors"
+                  >
+                    <svg className="w-[18px] h-[18px] fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.52 3.55 12 3.55 12 3.55s-7.52 0-9.38.5A3.02 3.02 0 0 0 .5 6.19 31.56 31.56 0 0 0 0 12a31.56 31.56 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14c1.86.5 9.38.5 9.38.5s7.52 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14A31.56 31.56 0 0 0 24 12a31.56 31.56 0 0 0-.5-5.81zM9.6 15.62V8.38L15.87 12 9.6 15.62z" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
 

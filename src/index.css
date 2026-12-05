@@ -34,3 +34,40 @@
     scroll-behavior: auto;
   }
 }
+
+
+
+/* Sequential 3D logo flip animation */
+
+.logo-flip {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  animation-name: sequentialLogoFlip;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes sequentialLogoFlip {
+  0% {
+    transform: perspective(600px) rotateY(0deg);
+  }
+
+  0.75% {
+    transform: perspective(600px) rotateY(180deg);
+  }
+
+  1.5% {
+    transform: perspective(600px) rotateY(360deg);
+  }
+
+  100% {
+    transform: perspective(600px) rotateY(360deg);
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .logo-flip {
+    animation: none !important;
+  }
+}
