@@ -21,6 +21,8 @@ import {
   SilverTrophySvg,
 } from './components/BrandVisuals';
 import { ActiveModal, Modals } from './components/Modals';
+import { HomeContactSection } from './components/HomeContactSection';
+import { CareersPage } from './components/CareersPage';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -28,6 +30,9 @@ export function App() {
   const mainRef = useRef<HTMLDivElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [modal, setModal] = useState<ActiveModal>({ type: 'none' });
+  const [activePage, setActivePage] = useState<'home' | 'careers'>(() =>
+    typeof window !== 'undefined' && window.location.hash === '#careers' ? 'careers' : 'home'
+  );
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,9 +101,47 @@ export function App() {
         });
       });
     }, mainRef);
-
+    ScrollTrigger.refresh();
     return () => ctx.revert();
+  }, [activePage]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (window.location.hash === '#careers') {
+        setActivePage('careers');
+      } else if (window.location.hash === '' || window.location.hash === '#top') {
+        setActivePage('home');
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+
+
+  const navigateToHome = (targetId?: string) => {
+    setMobileMenuOpen(false);
+    setActivePage('home');
+    if (targetId && targetId !== '#top') {
+      window.history.replaceState(null, '', targetId);
+      setTimeout(() => {
+        const el = document.querySelector(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
+    } else {
+      window.history.replaceState(null, '', '#top');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const navigateToCareers = () => {
+    setMobileMenuOpen(false);
+    setActivePage('careers');
+    window.history.replaceState(null, '', '#careers');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleNavClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -110,10 +153,13 @@ export function App() {
       setModal({ type: 'insights' });
       return;
     }
-    if (item.modalTrigger === 'contact') {
+      if (item.page === 'careers') {
       e.preventDefault();
-      setModal({ type: 'contact' });
-      return;
+      navigateToCareers();
+    }
+        if (activePage !== 'home') {
+      e.preventDefault();
+      navigateToHome(item.href);
     }
   };
 
@@ -136,27 +182,45 @@ export function App() {
       {/* SEGMENT 1: HEADER / MAIN NAVIGATION */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-neutral-200/80">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-[74px] flex items-center justify-between gap-8">
-          <a href="#top" aria-label="Crea8ors Home" className="shrink-0">
-            <Crea8orsLogo variant="light" showSubline={true} />
+        <a
+            href="#top"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateToHome('#top');
+            }}
+            aria-label="Crea8ors Home"
+            className="shrink-0"
+          >
+            <img
+              src="/logo.jpeg"
+              alt="Crea8ors logo"
+              className="w-32 sm:w-32 h-auto"
+            />
           </a>
 
           {/* Desktop Nav */}
-          <nav
+              <nav
             aria-label="Main navigation"
-            className="hidden lg:flex items-center gap-7 xl:gap-9"
+            className="hidden lg:flex items-center gap-6 xl:gap-8"
           >
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link)}
-                className="font-display font-bold text-[12.5px] tracking-wider text-[#232326] hover:text-[#F97316] transition-colors whitespace-nowrap shrink-0 relative py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:w-0 hover:after:w-full after:bg-[#F5B800] after:transition-all"
-              >
-                {link.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const isActive = link.page === 'careers' && activePage === 'careers';
+              return (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={(e) => handleNavClick(e, link)}
+                  className={`font-display font-bold text-[12.5px] tracking-wider transition-colors whitespace-nowrap shrink-0 relative py-1 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[2px] after:bg-[#F5B800] after:transition-all ${
+                    isActive
+                      ? 'text-[#F97316] after:w-full'
+                      : 'text-[#232326] hover:text-[#F97316] after:w-0 hover:after:w-full'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </nav>
-
           {/* Right CTA + Mobile Menu Toggle */}
           <div className="flex items-center gap-3 shrink-0">
             <button
@@ -184,16 +248,21 @@ export function App() {
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-neutral-200 bg-white px-4 py-4 space-y-2 shadow-lg">
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link)}
-                className="block py-2.5 px-3 rounded-lg font-display font-bold text-sm text-[#1A1A1D] hover:bg-[#F7F7F8]"
-              >
-                {link.label}
-              </a>
-            ))}
+       {NAV_LINKS.map((link) => {
+              const isActive = link.page === 'careers' && activePage === 'careers';
+              return (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={(e) => handleNavClick(e, link)}
+                  className={`block py-2.5 px-3 rounded-lg font-display font-bold text-sm hover:bg-[#F7F7F8] ${
+                    isActive ? 'text-[#F97316] bg-[#FFF8E6]' : 'text-[#1A1A1D]'
+                  }`}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
             <button
               type="button"
               onClick={() => {
@@ -210,6 +279,10 @@ export function App() {
       </header>
 
       <main id="top" className="flex-1">
+         {activePage === 'careers' ? (
+          <CareersPage onBackHome={() => navigateToHome('#top')} />
+        ) : (
+          <>
         {/* SEGMENT 2: HERO BANNER */}
         <section className="relative w-full bg-[#151414] text-white overflow-hidden">
           <div className="max-w-[1440px] mx-auto relative min-h-[500px] sm:min-h-[540px] lg:min-h-[560px] flex flex-col justify-between">
@@ -315,7 +388,7 @@ export function App() {
               {/* Left Headline Block */}
               <div className="lg:col-span-4 py-10 lg:py-12 flex flex-col justify-center corner-tl gsap-will-change">
                 <div className="w-9 h-1.5 bg-[#F5B800] mb-4" />
-                <h2 className="font-display font-extrabold text-[30px] sm:text-[36px] lg:text-[38px] leading-[1.05] tracking-tight text-[#1A1A1D] uppercase [text-wrap:balance]">
+                <h2 className="font-display font-extrabold text-[40px] sm:text-[46px] lg:text-[48px] leading-[1.05] tracking-tight text-[#1A1A1D] uppercase [text-wrap:balance]">
                   WE THINK
                   <br />
                   BEYOND THE
@@ -347,13 +420,13 @@ export function App() {
               {/* Right Truss + Sculptural 8 Visual */}
               <div className="lg:col-span-4 relative min-h-[220px] sm:min-h-[260px] lg:min-h-full -mx-4 sm:-mx-6 lg:mx-0 lg:-mr-10 corner-tr gsap-will-change">
                 <div
-                  className="w-full h-full overflow-hidden bg-neutral-900 lg:[clip-path:polygon(14%_0,100%_0,100%_100%,0%_100%)]"
+                  className="w-full h-full overflow-hidden bg-black lg:[clip-path:polygon(14%_0,100%_0,100%_100%,0%_100%)]"
                 >
                   <img
                     src={IMAGES.trussEight}
                     alt="Event truss structure with illuminated golden number 8"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover object-center"
+                    className="w-full h-full object-contain object-center"
                   />
                 </div>
               </div>
@@ -507,58 +580,7 @@ export function App() {
           </div>
         </section>
 
-        {/* SEGMENT 5B: OUR IPs — IDEAS WE OWN. EXPERIENCES WE CREATE. */}
-        <section className="gsap-fade-section bg-white py-10 sm:py-12 border-b border-neutral-200/80 overflow-hidden">
-          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              {/* Left Intro */}
-              <div className="lg:col-span-2 corner-tl gsap-will-change">
-                <div className="w-8 h-1.5 bg-[#F5B800] mb-3" />
-                <h2 className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A1A1D] uppercase leading-tight">
-                  OUR IPs
-                </h2>
-                <p className="mt-2 text-[12.5px] text-neutral-600 leading-snug">
-                  Ideas We Own.
-                  <br />
-                  Experiences We Create.
-                </p>
-              </div>
-
-              {/* 4 IP Cards + 1 Explore Properties Box */}
-              <div className="lg:col-span-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-                {INTELLECTUAL_PROPERTIES.map((ip, idx) => (
-                  <button
-                    key={ip.id}
-                    type="button"
-                    onClick={() => setModal({ type: 'ips' })}
-                    className={`h-28 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-transform duration-200 hover:-translate-y-0.5 text-left cursor-pointer ${
-                      idx % 2 === 0 ? 'corner-bl' : 'corner-tr'
-                    } gsap-will-change`}
-                  >
-                    <IpCardVisual variant={ip.variant} title={ip.title} subtitle={ip.subtitle} />
-                  </button>
-                ))}
-
-                <button
-                  type="button"
-                  onClick={() => setModal({ type: 'ips' })}
-                  className="h-28 rounded-xl border border-neutral-200 bg-white hover:border-[#F97316] hover:bg-[#FFFBF2] px-4 flex flex-col items-start justify-center transition-colors cursor-pointer corner-br gsap-will-change"
-                >
-                  <span className="font-display font-extrabold text-[13px] leading-snug text-[#F97316] uppercase text-left">
-                    EXPLORE
-                    <br />
-                    OUR
-                    <br />
-                    PROPERTIES{' '}
-                    <ArrowUpRight className="inline-block w-3.5 h-3.5 stroke-[2.5] -mt-0.5" />
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SEGMENT 6: OUR CLIENTS — BRANDS THAT TRUST US */}
+                {/* SEGMENT 6: OUR CLIENTS — BRANDS THAT TRUST US */}
         <section className="gsap-fade-section bg-white py-10 sm:py-12 overflow-hidden">
           <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -615,6 +637,59 @@ export function App() {
             </div>
           </div>
         </section>
+
+        {/* SEGMENT 5B: OUR IPs — IDEAS WE OWN. EXPERIENCES WE CREATE. */}
+        <section className="gsap-fade-section bg-white py-10 sm:py-12 border-b border-neutral-200/80 overflow-hidden">
+          <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              {/* Left Intro */}
+              <div className="lg:col-span-2 corner-tl gsap-will-change">
+                <div className="w-8 h-1.5 bg-[#F5B800] mb-3" />
+                <h2 className="font-display font-extrabold text-[22px] sm:text-[24px] tracking-tight text-[#1A1A1D] uppercase leading-tight">
+                  OUR IPs
+                </h2>
+                <p className="mt-2 text-[12.5px] text-neutral-600 leading-snug">
+                  Ideas We Own.
+                  <br />
+                  Experiences We Create.
+                </p>
+              </div>
+
+              {/* 4 IP Cards + 1 Explore Properties Box */}
+              <div className="lg:col-span-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                {INTELLECTUAL_PROPERTIES.map((ip, idx) => (
+                  <button
+                    key={ip.id}
+                    type="button"
+                    onClick={() => setModal({ type: 'ips' })}
+                    className={`h-28 rounded-xl overflow-hidden shadow-xs hover:shadow-md transition-transform duration-200 hover:-translate-y-0.5 text-left cursor-pointer ${
+                      idx % 2 === 0 ? 'corner-bl' : 'corner-tr'
+                    } gsap-will-change`}
+                  >
+                    <IpCardVisual variant={ip.variant} title={ip.title} subtitle={ip.subtitle} />
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => setModal({ type: 'ips' })}
+                  className="h-28 rounded-xl border border-neutral-200 bg-white hover:border-[#F97316] hover:bg-[#FFFBF2] px-4 flex flex-col items-start justify-center transition-colors cursor-pointer corner-br gsap-will-change"
+                >
+                  <span className="font-display font-extrabold text-[13px] leading-snug text-[#F97316] uppercase text-left">
+                    EXPLORE
+                    <br />
+                    OUR
+                    <br />
+                    PROPERTIES{' '}
+                    <ArrowUpRight className="inline-block w-3.5 h-3.5 stroke-[2.5] -mt-0.5" />
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
 
         {/* SEGMENT 7: CREATIVITY THAT GETS RECOGNISED */}
         <section className="gsap-fade-section relative bg-[#222427] text-white overflow-hidden">
@@ -682,7 +757,7 @@ export function App() {
         </section>
 
         {/* SEGMENT 8: FINAL CTA BANNER */}
-        <section id="contact" className="gsap-fade-section relative bg-[#F5B800] text-[#141416] overflow-hidden">
+        <section className="gsap-fade-section relative bg-[#F5B800] text-[#141416] overflow-hidden">
           {/* Right Orange Diagonal Block matching screenshot */}
           <div
             className="hidden md:block absolute right-0 top-0 bottom-0 w-[38%] lg:w-[34%] bg-[#F97316] pointer-events-none"
@@ -701,17 +776,21 @@ export function App() {
             </div>
 
             <div className="shrink-0 corner-br gsap-will-change">
-              <button
-                type="button"
-                onClick={() => setModal({ type: 'contact', subject: 'Brand Challenge & Campaign Brief' })}
+              <a
+                href="#contact"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-lg bg-white hover:bg-neutral-100 text-[#141416] font-display font-extrabold text-[12.5px] tracking-wide uppercase shadow-sm transition-colors cursor-pointer whitespace-nowrap"
               >
                 START A CONVERSATION
                 <ArrowUpRight className="w-4 h-4 text-[#F97316] stroke-[2.5]" />
-              </button>
+              </a>
             </div>
           </div>
         </section>
+
+        {/* SEGMENT 8B: INLINE CONTACT FORM */}
+        <HomeContactSection />
+        </>
+        )}
       </main>
 
       {/* SEGMENT 9: FOOTER (Contact / Social Links) */}
@@ -719,7 +798,13 @@ export function App() {
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-10">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
             <div className="md:col-span-5">
-              <Crea8orsLogo variant="dark" showSubline={true} />
+        <a href="#top" aria-label="Crea8ors Home" className="shrink-0">
+            <img
+              src="/logo.jpeg"
+              alt="Crea8ors logo"
+              className="w-32 sm:w-32 h-auto rounded-lg object-contain object-left-top"
+            />
+          </a>
               <p className="mt-4 text-xs text-neutral-400 leading-relaxed max-w-sm">
                 Integrated marketing and brand experience agency crafting experiential activations, rural outreach, brand solutions, digital growth, and original IPs across India.
               </p>
@@ -786,6 +871,13 @@ export function App() {
                 className="hover:text-neutral-300 transition-colors cursor-pointer"
               >
                 About Us
+              </button>
+                    <button
+                type="button"
+                onClick={navigateToCareers}
+                className="hover:text-neutral-300 transition-colors cursor-pointer"
+              >
+                Careers
               </button>
               <button
                 type="button"

@@ -4,6 +4,7 @@ import {
   AWARDS,
   CampaignItem,
   FEATURED_CAMPAIGNS,
+  FOUNDERS,
   INSIGHT_ARTICLES,
   INTELLECTUAL_PROPERTIES,
   ServiceVertical,
@@ -333,12 +334,51 @@ export const Modals: React.FC<ModalsProps> = ({ modal, setModal }) => {
   if (modal.type === 'about') {
     return (
       <ModalShell onClose={close} eyebrow="About Us" title="We Think Beyond The Ordinary.">
-        <p className="text-neutral-700 text-base leading-relaxed mb-4">
+        <p className="text-neutral-700 text-base leading-relaxed mb-3">
           Crea8ors is an integrated marketing and brand experience agency that transforms ideas into meaningful consumer connections. From immersive brand activations and grassroots outreach to integrated brand solutions and digital growth, we help brands engage, connect and create impact.
         </p>
-        <p className="text-neutral-700 text-sm leading-relaxed mb-6">
+        <p className="text-neutral-600 text-sm leading-relaxed mb-6">
           Headquartered in East India and executing pan-India campaigns, our multidisciplinary team brings together strategists, experiential producers, rural activation specialists, and digital growth marketers under one unified roof.
         </p>
+
+        {/* Founders Section */}
+        <div className="mb-7">
+          <div className="flex items-center gap-2.5 mb-4">
+            <span className="inline-block w-6 h-1 bg-[#F5B800]" />
+            <h4 className="font-display font-extrabold text-sm uppercase tracking-wider text-[#1A1A1D]">
+              Meet The Founders
+            </h4>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {FOUNDERS.map((founder) => (
+              <div
+                key={founder.id}
+                className="rounded-xl border border-neutral-200 bg-[#F7F7F8] overflow-hidden flex flex-col"
+              >
+                <div className="aspect-[4/4.3] w-full bg-neutral-900 overflow-hidden">
+                  <img
+                    src={founder.image}
+                    alt={`${founder.name} — ${founder.role}`}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <div className="p-4 sm:p-5 flex-1 flex flex-col">
+                  <h5 className="font-display font-extrabold text-base sm:text-lg text-[#1A1A1D] leading-snug">
+                    {founder.name}
+                  </h5>
+                  <p className="text-xs font-bold uppercase tracking-wide text-[#F97316] mt-0.5 mb-2.5">
+                    {founder.role}
+                  </p>
+                  <p className="text-sm text-neutral-700 leading-relaxed">
+                    {founder.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
           {AWARDS.map((award) => (
             <div

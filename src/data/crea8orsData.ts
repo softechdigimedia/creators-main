@@ -7,6 +7,16 @@ export interface ServiceVertical {
   image?: string;
   services: string[];
 }
+export interface CareerRole {
+  id: string;
+  title: string;
+  department: 'Experiential & Events' | 'Rural Outreach' | 'Brand Solutions' | 'Digital & Growth';
+  location: string;
+  experience: string;
+  employmentType: string;
+  summary: string;
+  responsibilities: string[];
+}
 
 export interface CampaignItem {
   id: string;
@@ -41,13 +51,23 @@ export interface InsightArticle {
   excerpt: string;
 }
 
+export interface Founder {
+  id: string;
+  name: string;
+  role: string;
+  image: string;
+  description: string;
+}
+
 export const IMAGES = {
-  heroStage: '/src/assets/images/hero_crea8ors_stage_1796187605540.jpg',
-  trussEight: '/src/assets/images/who_we_are_truss_8_1796187605997.jpg',
+  heroStage: '/hero.webp',
+  trussEight: '/logo1.jpeg',
   mobileTheatre: '/src/assets/images/experiential_mobile_theatre_1796187606922.jpg',
   ruralJatra: '/src/assets/images/rural_jatra_outreach_1796187606845.jpg',
   corporateStage: '/src/assets/images/brand_solutions_corporate_1796187608438.jpg',
   digitalAnalytics: '/src/assets/images/digital_growth_analytics_1796187609274.jpg',
+  founderOne: '/src/assets/images/founder_one_portrait_1796452892945.jpg',
+  founderTwo: '/src/assets/images/founder_two_portrait_1796452893516.jpg',
 };
 
 export const NAV_LINKS = [
@@ -55,7 +75,8 @@ export const NAV_LINKS = [
   { label: 'WHAT WE DO', href: '#what-we-do', modalTrigger: null },
   { label: 'OUR WORK', href: '#our-work', modalTrigger: null },
   { label: 'INSIGHTS', href: '#insights', modalTrigger: 'insights' as const },
-  { label: 'CONTACT', href: '#contact', modalTrigger: 'contact' as const },
+   { label: 'CAREERS', href: '#careers', modalTrigger: null, page: 'careers' as const },
+  { label: 'CONTACT', href: '#contact', modalTrigger: null },
 ];
 
 export const HERO_CAPABILITIES = [
@@ -273,17 +294,17 @@ export const INTELLECTUAL_PROPERTIES: IntellectualProperty[] = [
 ];
 
 export const CLIENT_BRANDS = [
-  { id: 'ultratech', name: 'UltraTech Cement', row: 1 },
-  { id: 'hul', name: 'Hindustan Unilever Limited', row: 1 },
-  { id: 'sunrise', name: 'Sunrise Spices', row: 1 },
-  { id: 'shree', name: 'Shree Cement', row: 1 },
-  { id: 'godrej', name: 'Godrej Agrovet', row: 1 },
-  { id: 'itc', name: 'ITC', row: 1 },
-  { id: 'lt', name: 'L&T', row: 2 },
-  { id: 'davaindia', name: 'Dava India', row: 2 },
-  { id: 'wowmomo', name: 'Wow! Momo', row: 2 },
-  { id: 'shyam', name: 'Shyam Metalics', row: 2 },
-  { id: 'keyaseth', name: 'Keya Seth', row: 2 },
+  { id: 'ultratech', name: 'UltraTech Cement', image: '/clients/ultratech.png', row: 1 },
+  { id: 'hul', name: 'Hindustan Unilever Limited', image: '/clients/hul.png', row: 1 },
+  { id: 'sunrise', name: 'Sunrise Spices', image: '/clients/sunrise.png', row: 1 },
+  { id: 'shree', name: 'Shree Cement', image: '/clients/shree.png', row: 1 },
+  { id: 'godrej', name: 'Godrej Agrovet', image: '/clients/godrej.png', row: 1 },
+  { id: 'itc', name: 'ITC', image: '/clients/itc.png', row: 1 },
+  { id: 'lt', name: 'L&T', image: '/clients/lt.png', row: 2 },
+  { id: 'davaindia', name: 'Dava India', image: '/clients/davaindia.png', row: 2 },
+  { id: 'wowmomo', name: 'Wow! Momo', image: '/clients/wowmomo.png', row: 2 },
+  { id: 'shyam', name: 'Shyam Metalics', image: '/clients/shyam.png', row: 2 },
+  { id: 'keyaseth', name: 'Keya Seth', image: '/clients/keyaseth.png', row: 2 },
 ];
 
 export const AWARDS = [
@@ -328,5 +349,129 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
     title: 'Building Owned Brand IPs: Lessons from Platform & Pratishruti',
     excerpt:
       'Why agencies and brands that create recurring cultural and B2B properties build compounding audience equity year over year.',
+  },
+];
+
+export const FOUNDERS: Founder[] = [
+  {
+    id: 'founder-1',
+    name: 'Arnab Chatterjee',
+    role: 'Co-Founder · Experiential & Brand Solutions',
+    image: IMAGES.founderOne,
+    description:
+      'With over a decade leading large-scale experiential productions, corporate summits, and grassroots rural activations across East India, Arnab shapes Crea8ors’ creative vision and turnkey execution standards.',
+  },
+  {
+    id: 'founder-2',
+    name: 'Sourav Sen',
+    role: 'Co-Founder · Strategy, IPs & Digital Growth',
+    image: IMAGES.founderTwo,
+    description:
+      'A brand strategist and growth architect, Sourav spearheads client partnerships, original agency IPs like Platform and Pratishruti, and performance-driven digital campaigns built for measurable scale.',
+  },
+];
+
+export const CAREER_PILLARS = [
+  {
+    number: '01.',
+    title: 'ON-GROUND EXCELLENCE',
+    description:
+      'Produce flagship corporate summits, retail activations, and live experiential shows across India.',
+  },
+  {
+    number: '02.',
+    title: 'GRASSROOTS CULTURAL DEPTH',
+    description:
+      'Design hyperlocal rural campaigns, Jatra integrations, and Mobile Theatres that resonate deeply.',
+  },
+  {
+    number: '03.',
+    title: 'BUILD ORIGINAL IPs',
+    description:
+      'Shape recurring agency properties like Platform, Tollywood e Vacancy, and Pratishruti.',
+  },
+  {
+    number: '04.',
+    title: 'OWNERSHIP & VELOCITY',
+    description:
+      'Work directly with leadership and marquee enterprise brands where sharp ideas go live fast.',
+  },
+];
+
+export const OPEN_ROLES: CareerRole[] = [
+  {
+    id: 'senior-experiential-manager',
+    title: 'Senior Manager – Experiential & BTL Activations',
+    department: 'Experiential & Events',
+    location: 'Kolkata',
+    experience: '4–7 Years',
+    employmentType: 'Full-Time',
+    summary:
+      'Lead end-to-end planning, vendor orchestration, and on-ground execution for mall activations, channel partner meets, and multi-city consumer engagement campaigns.',
+    responsibilities: [
+      'Own campaign production timelines, fabrication quality, and field supervision',
+      'Coordinate cross-functional creative, logistics, and client servicing teams',
+      'Ensure flawless safety, compliance, and audience experience metrics on site',
+    ],
+  },
+  {
+    id: 'rural-outreach-lead',
+    title: 'Rural Outreach & Field Operations Lead',
+    department: 'Rural Outreach',
+    location: 'Kolkata (Regional Travel)',
+    experience: '3–6 Years',
+    employmentType: 'Full-Time',
+    summary:
+      'Drive hyperlocal rural marketing programs including Mobile Theatre circuits, Jatra-based brand integrations, haats, and village-level activations across East India.',
+    responsibilities: [
+      'Manage regional field supervisors, theatre troupes, and local permissions',
+      'Build route plans and activation calendars across tier-3 towns and rural clusters',
+      'Track daily reach, sampling conversion, and grassroots brand engagement reports',
+    ],
+  },
+  {
+    id: 'brand-solutions-manager',
+    title: 'Client Servicing & Brand Solutions Manager',
+    department: 'Brand Solutions',
+    location: 'Kolkata',
+    experience: '3–5 Years',
+    employmentType: 'Full-Time',
+    summary:
+      'Act as the strategic bridge between enterprise clients and Crea8ors’ creative & production teams for corporate conferences, launches, and sponsorship IPs.',
+    responsibilities: [
+      'Translate client briefs into actionable integrated marketing proposals and decks',
+      'Manage client relationships, budgets, and post-campaign impact reporting',
+      'Identify upsell and partnership opportunities across Crea8ors’ original IPs',
+    ],
+  },
+  {
+    id: 'digital-growth-strategist',
+    title: 'Performance & Digital Growth Strategist',
+    department: 'Digital & Growth',
+    location: 'Kolkata / Hybrid',
+    experience: '2–5 Years',
+    employmentType: 'Full-Time',
+    summary:
+      'Architect full-funnel SEO, SEM, paid social, and creator-led growth campaigns that amplify offline activations and drive measurable digital ROI.',
+    responsibilities: [
+      'Plan and optimize paid media, lead generation funnels, and ASO/SEO programs',
+      'Build campaign attribution dashboards connecting offline events to online leads',
+      'Collaborate with content and influencer teams on high-converting creatives',
+    ],
+  },
+  {
+    id: 'stage-spatial-designer',
+    title: '3D Stage, Exhibition & Spatial Designer',
+    department: 'Experiential & Events',
+    location: 'Kolkata',
+    experience: '2–5 Years',
+    employmentType: 'Full-Time',
+    summary:
+      'Conceptualize striking 3D stage architectures, experiential pavilions, retail kiosks, and mobile theatre branding units for marquee brand events.',
+    responsibilities: [
+      'Create 3D renders, lighting concepts, and fabrication-ready technical drawings',
+      'Partner with production engineers on material feasibility and structural specs',
+      'Maintain high visual craft across corporate conventions and festival setups',
+    ],
   },
 ];
