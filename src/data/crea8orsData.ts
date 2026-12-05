@@ -66,8 +66,8 @@ export const IMAGES = {
   ruralJatra: '/src/assets/images/rural_jatra_outreach_1796187606845.jpg',
   corporateStage: '/src/assets/images/brand_solutions_corporate_1796187608438.jpg',
   digitalAnalytics: '/src/assets/images/digital_growth_analytics_1796187609274.jpg',
-  founderOne: '/src/assets/images/founder_one_portrait_1796452892945.jpg',
-  founderTwo: '/src/assets/images/founder_two_portrait_1796452893516.jpg',
+  founderOne: '/banerjee.png',
+  founderTwo: '/sarkar.png',
 };
 
 export const NAV_LINKS = [
@@ -355,19 +355,19 @@ export const INSIGHT_ARTICLES: InsightArticle[] = [
 export const FOUNDERS: Founder[] = [
   {
     id: 'founder-1',
-    name: 'Arnab Chatterjee',
-    role: 'Co-Founder · Experiential & Brand Solutions',
+    name: 'Sunando Chakraborty',
+    role: 'Co-Founder · Director',
     image: IMAGES.founderOne,
     description:
-      'With over a decade leading large-scale experiential productions, corporate summits, and grassroots rural activations across East India, Arnab shapes Crea8ors’ creative vision and turnkey execution standards.',
+      'Seasoned marketing leader across ABP Group, Radio Mirchi, Reliance Communications, and Mahuaa Bangla, spearheading rural Jatra activations across Bengal & Assam and Crea8ors’ flagship IP Platform.',
   },
   {
     id: 'founder-2',
-    name: 'Sourav Sen',
-    role: 'Co-Founder · Strategy, IPs & Digital Growth',
+    name: 'Shubhadeep Sarkaar',
+    role: 'Co-Founder · Director',
     image: IMAGES.founderTwo,
     description:
-      'A brand strategist and growth architect, Sourav spearheads client partnerships, original agency IPs like Platform and Pratishruti, and performance-driven digital campaigns built for measurable scale.',
+      'Sales and marketing leader across India Today, Mahuaa Media, Focus TV, and Epic Media, pioneering Bengali film integrations and large-scale regional activations.',
   },
 ];
 
