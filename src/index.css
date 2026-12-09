@@ -164,3 +164,149 @@
 .marquee-row:focus-within .marquee-track {
   animation-play-state: paused;
 }
+
+
+/* Marquee viewport */
+.marquee-row {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+}
+
+/* Animated track */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  flex-shrink: 0;
+  animation: brand-marquee 35s linear infinite;
+  will-change: transform;
+}
+
+/* Reverse direction for middle row */
+.marquee-track.marquee-reverse {
+  animation-direction: reverse;
+}
+
+/* Each duplicated group */
+.marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 24px;
+  padding-right: 24px;
+}
+
+/* Individual logo container */
+.marquee-item {
+  width: 180px;
+  height: 110px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+/* Logo sizing */
+.marquee-item img {
+  width: 100%;
+  height: 75px;
+  max-width: 155px;
+  object-fit: contain;
+  display: block;
+  transition: transform 0.3s ease;
+}
+
+.marquee-item:hover img {
+  transform: scale(1.08);
+}
+
+/* Seamless infinite animation */
+@keyframes brand-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .marquee-group {
+    gap: 16px;
+    padding-right: 16px;
+  }
+
+  .marquee-item {
+    width: 145px;
+    height: 95px;
+    padding: 12px;
+  }
+
+  .marquee-item img {
+    height: 68px;
+    max-width: 125px;
+  }
+
+  .marquee-track {
+    animation-duration: 28s;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .marquee-group {
+    gap: 12px;
+    padding-right: 12px;
+  }
+
+  .marquee-item {
+    width: 125px;
+    height: 85px;
+    padding: 10px;
+  }
+
+  .marquee-item img {
+    height: 62px;
+    max-width: 110px;
+  }
+
+  .marquee-track {
+    animation-duration: 24s;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+  }
+}
+
+
+.marquee-item {
+  width: 180px;
+  height: 115px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+@media (max-width: 768px) {
+  .marquee-item {
+    width: 155px;
+    height: 100px;
+  }
+}
+
+@media (max-width: 480px) {
+  .marquee-item {
+    width: 140px;
+    height: 90px;
+  }
+}

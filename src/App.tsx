@@ -21,14 +21,19 @@ import {
 import { ActiveModal, Modals } from './components/Modals';
 import { HomeContactSection } from './components/HomeContactSection';
 import { CareersPage } from './components/CareersPage';
+import WhatsAppButton from './components/WhatsAppButton';
 
 gsap.registerPlugin(ScrollTrigger);
-const ClientLogoImage: React.FC<{ name: string; image: string }> = ({ name, image }) => {
+
+const ClientLogoImage: React.FC<{ name: string; image: string }> = ({
+  name,
+  image,
+}) => {
   const [imgFailed, setImgFailed] = useState(false);
 
-  if (imgFailed) {
+  if (imgFailed || !image) {
     return (
-      <span className="font-display font-bold text-[12px] text-neutral-700 text-center leading-tight px-1">
+      <span className="font-display font-bold text-sm sm:text-base text-neutral-700 text-center leading-tight px-2">
         {name}
       </span>
     );
@@ -37,13 +42,30 @@ const ClientLogoImage: React.FC<{ name: string; image: string }> = ({ name, imag
   return (
     <img
       src={image}
-      alt={name}
+      alt={`${name} logo`}
+      loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setImgFailed(true)}
-      className="max-h-20 sm:max-h-25 w-auto max-w-[120px] object-contain"
+      className="
+        block
+        w-auto
+        h-auto
+        max-w-[145px]
+        max-h-[85px]
+        sm:max-w-[10px]
+        sm:max-h-[90px]
+        lg:max-w-[190px]
+        lg:max-h-[100px]
+        object-contain
+        transition-transform
+        duration-300
+        hover:scale-110
+      "
     />
   );
 };
+
 
 export function App() {
   const mainRef = useRef<HTMLDivElement>(null);
@@ -202,7 +224,7 @@ const thirdRowBrands = CLIENT_BRANDS.filter((b) => b.row === 3);
     <div ref={mainRef} className="min-h-screen bg-white text-[#1A1A1D] flex flex-col">
       {/* SEGMENT 1: HEADER / MAIN NAVIGATION */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-neutral-200/80">
-        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-[74px] flex items-center justify-between gap-8">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 h-36 sm:h-[94px] flex items-center justify-between gap-8">
         <a
             href="#top"
             onClick={(e) => {
@@ -215,7 +237,7 @@ const thirdRowBrands = CLIENT_BRANDS.filter((b) => b.row === 3);
             <img
               src="/logo.jpeg"
               alt="Crea8ors logo"
-              className="w-32 sm:w-32 h-auto"
+              className="w-52 sm:w-48 h-22"
             />
           </a>
 
@@ -535,8 +557,8 @@ const thirdRowBrands = CLIENT_BRANDS.filter((b) => b.row === 3);
               {/* Left Intro Column */}
               <div className="lg:col-span-3 corner-tl gsap-will-change">
                 <div className="w-8 h-1.5 bg-[#F5B800] mb-4" />
-                <h2 className="font-display font-extrabold text-[24px] sm:text-[27px] leading-[1.08] tracking-tight text-[#1A1A1D] uppercase [text-wrap:balance]">
-                  CAMPAIGNS THAT
+                <h2 className="font-display font-extrabold text-[34px] sm:text-[37px] leading-[1.08] tracking-tight text-[#1A1A1D] uppercase [text-wrap:balance]">
+                  CAMPAIGNS <span className="text-[#F97316]">THAT</span>
                   <br />
                   MAKE AN <span className="text-[#F97316]">IMPACT.</span>
                 </h2>
@@ -604,6 +626,7 @@ const thirdRowBrands = CLIENT_BRANDS.filter((b) => b.row === 3);
                 {/* SEGMENT 6: OUR CLIENTS — BRANDS THAT TRUST US */}
 
 
+
 <section className="gsap-fade-section bg-white py-12 sm:py-16 overflow-hidden">
   <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
 
@@ -611,7 +634,7 @@ const thirdRowBrands = CLIENT_BRANDS.filter((b) => b.row === 3);
     <div className="corner-tl gsap-will-change text-center mb-10 sm:mb-12">
       <div className="w-8 h-1.5 bg-[#F5B800] mb-4 mx-auto" />
 
-      <h2 className="font-display font-extrabold text-[26px] sm:text-[32px] leading-[1.08] tracking-tight text-[#1A1A1D] uppercase">
+      <h2 className="font-display font-extrabold text-[36px] sm:text-[42px] leading-[1.08] tracking-tight text-[#1A1A1D] uppercase">
         BRANDS THAT <span className="text-[#F97316]">TRUST US.</span>
       </h2>
 
@@ -625,36 +648,46 @@ const thirdRowBrands = CLIENT_BRANDS.filter((b) => b.row === 3);
       </button>
     </div>
 
-    {/* Full Width Logo Grid */}
-    {/* Three Unidirectional Marquee Rows */}
-<div className="space-y-3 sm:space-y-4 corner-br gsap-will-change overflow-hidden">
+    {/* Infinite Logo Marquees */}
+    <div className="space-y-4 sm:space-y-5 corner-br gsap-will-change">
 
-  {[topRowBrands, bottomRowBrands, thirdRowBrands].map(
-    (rowBrands, rowIdx) => (
-      <div
-        key={rowIdx}
-        className="marquee-row overflow-hidden"
-      >
-        <div className="marquee-track">
-          {/* Duplicate content for seamless looping */}
-          {[...rowBrands, ...rowBrands].map((brand, idx) => (
+      {[topRowBrands, bottomRowBrands, thirdRowBrands].map(
+        (rowBrands, rowIdx) => (
+          <div
+            key={rowIdx}
+            className="marquee-row"
+          >
             <div
-              key={`${brand.id}-${idx}`}
-              className="flex items-center justify-center min-w-[50%] sm:min-w-[25%] lg:min-w-[12.5%] min-h-[85px] sm:min-h-[100px] px-3 py-4 "
-              title={brand.name}
+              className={`marquee-track ${
+                rowIdx === 1 ? 'marquee-reverse' : ''
+              }`}
             >
-              <ClientLogoImage
-                name={brand.name}
-                image={brand.image}
-              />
+              {[0, 1].map((copy) => (
+                <div
+                  key={copy}
+                  className="marquee-group"
+                  aria-hidden={copy === 1}
+                >
+                  {rowBrands.map((brand) => (
+                    <div
+                      key={`${brand.id}-${copy}`}
+                      className="marquee-item"
+                      title={brand.name}
+                    >
+                      <ClientLogoImage
+                        name={brand.name}
+                        image={brand.image}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </div>
-    )
-  )}
+          </div>
+        )
+      )}
 
-</div>
+    </div>
   </div>
 </section>
 
@@ -815,15 +848,15 @@ const thirdRowBrands = CLIENT_BRANDS.filter((b) => b.row === 3);
       </main>
 
       {/* SEGMENT 9: FOOTER (Contact / Social Links) */}
-      <footer className="bg-[#161618] text-neutral-300 border-t border-white/10">
+      <footer className="bg-black text-neutral-300 border-t border-white/10">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-10 py-10">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
             <div className="md:col-span-5">
         <a href="#top" aria-label="Crea8ors Home" className="shrink-0">
             <img
-              src="/logo.jpeg"
+              src="/logo1.jpeg"
               alt="Crea8ors logo"
-              className="w-32 sm:w-32 h-auto rounded-lg object-contain object-left-top"
+              className="w-32 sm:w-52  rounded-lg object-contain object-left-top"
             />
           </a>
               <p className="mt-4 text-xs text-neutral-400 leading-relaxed max-w-sm">
@@ -963,6 +996,9 @@ const thirdRowBrands = CLIENT_BRANDS.filter((b) => b.row === 3);
           </div>
         </div>
       </footer>
+
+      {/* Floating WhatsApp Button */}
+      <WhatsAppButton />
 
       {/* Interactive Modals */}
       <Modals modal={modal} setModal={setModal} />

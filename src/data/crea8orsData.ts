@@ -315,22 +315,23 @@ export const CLIENT_BRANDS = [
   { id: 'lt', name: 'L&T', image: '/clients/LT.png', row: 2 },
    { id: 'sunrise', name: 'Sunrise Spices', image: '/clients/sunrise.png', row: 2 },
   { id: 'raja', name: 'Raja', image: '/clients/raja.jpg', row: 2 },
-  { id: 'keyaseth', name: 'Keya Seth', image: '/clients/keya.jfif', row: 2 },
-  { id: 'idestiny', name: 'iDestiny', image: '/clients/idestiny.png', row: 2 },
+  { id: 'windows-production', name: 'Windows Production', image: '/clients/Windows_production.png', row: 2 },
  { id: 'brunch', name: 'Brunch Italiano', image: '/clients/brunch.jpg', row: 2 },
     { id: 'keokarpin', name: 'Keo Karpin', image: '/clients/keokarpin.webp', row: 2 },
+        { id: 'sony', name: 'Sony', image: '/clients/Sony.png', row: 2 },
 
   // ROW 3
 
   { id: 'lux', name: 'Lux Cozi', image: '/clients/lux.jpg', row: 3 },
   { id: 'radiomirchi', name: 'Radio Mirchi', image: '/clients/Radiomirchi.jpg', row: 3 },
-    { id: 'sony', name: 'Sony', image: '/clients/Sony.png', row: 3 },
 
+  { id: 'keyaseth', name: 'Keya Seth', image: '/clients/keya.jfif', row: 3 },
+  { id: 'idestiny', name: 'iDestiny', image: '/clients/idestiny.png', row: 3 },
   { id: 'davaindia', name: 'Dava India', image: '/clients/davaindia.png', row: 3 },
 
       { id: 'godrej', name: 'Godrej Agrovet', image: '/clients/godrej.avif', row: 3 },
     { id: 'ambuja', name: 'Ambuja Neotia', image: '/clients/ambuja.jpg', row: 3 },
-  { id: 'windows-production', name: 'Windows Production', image: '/clients/Windows_production.png', row: 3 },
+
 ];
 
 export const AWARDS = [
