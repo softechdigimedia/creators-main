@@ -298,33 +298,38 @@ export const CLIENT_BRANDS = [
   // ROW 1
   { id: 'ultratech', name: 'UltraTech Cement', image: '/clients/ultra.png', row: 1 },
   { id: 'hul', name: 'Hindustan Unilever Limited', image: '/clients/hul.png', row: 1 },
-  { id: 'sunrise', name: 'Sunrise Spices', image: '/clients/sunrise.png', row: 1 },
+
+   { id: 'wowmomo', name: 'Wow! Momo', image: '/clients/Wow.jpg', row: 1 },
   // { id: 'shree', name: 'Shree Cement', image: '/clients/shree.png', row: 1 },
-  { id: 'ambuja', name: 'Ambuja Neotia', image: '/clients/ambuja.jpg', row: 1 },
+
   { id: 'bangur', name: 'Bangur Cement', image: '/clients/bangur.jpg', row: 1 },
-  { id: 'brunch', name: 'Brunch Italiano', image: '/clients/brunch.jpg', row: 1 },
-  { id: 'davaindia', name: 'Dava India', image: '/clients/davaindia.png', row: 1 },
-    { id: 'godrej', name: 'Godrej Agrovet', image: '/clients/godrej.avif', row: 1 },
+   { id: 'shyam', name: 'Shyam Metalics', image: '/clients/shyam-metalics.png', row: 1 },
+  { id: 'idfc', name: 'IDFC First Bank', image: '/clients/IDFC.png', row: 1 },
+      { id: 'rcandsons', name: 'R.C. & Sons', image: '/clients/rcandsons.png', row: 1 },
+  { id: 'senco', name: 'Senco Gold', image: '/clients/senco.png', row: 1 },
+
 
   // ROW 2
 
   { id: 'itc', name: 'ITC', image: '/clients/ITC.png', row: 2 },
   { id: 'lt', name: 'L&T', image: '/clients/LT.png', row: 2 },
-  { id: 'wowmomo', name: 'Wow! Momo', image: '/clients/Wow.jpg', row: 2 },
-  { id: 'shyam', name: 'Shyam Metalics', image: '/clients/shyam-metalics.png', row: 2 },
+   { id: 'sunrise', name: 'Sunrise Spices', image: '/clients/sunrise.png', row: 2 },
+  { id: 'raja', name: 'Raja', image: '/clients/raja.jpg', row: 2 },
   { id: 'keyaseth', name: 'Keya Seth', image: '/clients/keya.jfif', row: 2 },
   { id: 'idestiny', name: 'iDestiny', image: '/clients/idestiny.png', row: 2 },
-  { id: 'idfc', name: 'IDFC First Bank', image: '/clients/IDFC.png', row: 2 },
+ { id: 'brunch', name: 'Brunch Italiano', image: '/clients/brunch.jpg', row: 2 },
     { id: 'keokarpin', name: 'Keo Karpin', image: '/clients/keokarpin.webp', row: 2 },
 
   // ROW 3
 
   { id: 'lux', name: 'Lux Cozi', image: '/clients/lux.jpg', row: 3 },
   { id: 'radiomirchi', name: 'Radio Mirchi', image: '/clients/Radiomirchi.jpg', row: 3 },
-  { id: 'raja', name: 'Raja', image: '/clients/raja.jpg', row: 3 },
-  { id: 'rcandsons', name: 'R.C. & Sons', image: '/clients/rcandsons.png', row: 3 },
-  { id: 'senco', name: 'Senco Gold', image: '/clients/senco.png', row: 3 },
-  { id: 'sony', name: 'Sony', image: '/clients/Sony.png', row: 3 },
+    { id: 'sony', name: 'Sony', image: '/clients/Sony.png', row: 3 },
+
+  { id: 'davaindia', name: 'Dava India', image: '/clients/davaindia.png', row: 3 },
+
+      { id: 'godrej', name: 'Godrej Agrovet', image: '/clients/godrej.avif', row: 3 },
+    { id: 'ambuja', name: 'Ambuja Neotia', image: '/clients/ambuja.jpg', row: 3 },
   { id: 'windows-production', name: 'Windows Production', image: '/clients/Windows_production.png', row: 3 },
 ];
 

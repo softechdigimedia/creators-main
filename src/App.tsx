@@ -626,57 +626,35 @@ const thirdRowBrands = CLIENT_BRANDS.filter((b) => b.row === 3);
     </div>
 
     {/* Full Width Logo Grid */}
-    <div className="space-y-3 sm:space-y-4 corner-br gsap-will-change">
+    {/* Three Unidirectional Marquee Rows */}
+<div className="space-y-3 sm:space-y-4 corner-br gsap-will-change overflow-hidden">
 
-      {[
-        topRowBrands,
-        bottomRowBrands,
-        thirdRowBrands
-      ].map((rowBrands, rowIdx, allRows) => {
+  {[topRowBrands, bottomRowBrands, thirdRowBrands].map(
+    (rowBrands, rowIdx) => (
+      <div
+        key={rowIdx}
+        className="marquee-row overflow-hidden"
+      >
+        <div className="marquee-track">
+          {/* Duplicate content for seamless looping */}
+          {[...rowBrands, ...rowBrands].map((brand, idx) => (
+            <div
+              key={`${brand.id}-${idx}`}
+              className="flex items-center justify-center min-w-[50%] sm:min-w-[25%] lg:min-w-[12.5%] min-h-[85px] sm:min-h-[100px] px-3 py-4 "
+              title={brand.name}
+            >
+              <ClientLogoImage
+                name={brand.name}
+                image={brand.image}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    )
+  )}
 
-        const startIndex = allRows
-          .slice(0, rowIdx)
-          .reduce((total, row) => total + row.length, 0);
-
-        const totalBrands = allRows.reduce(
-          (total, row) => total + row.length,
-          0
-        );
-
-        return (
-          <div
-            key={rowIdx}
-            className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 items-center"
-          >
-            {rowBrands.map((brand, idx) => {
-              const logoIndex = startIndex + idx;
-
-              return (
-                <div
-                  key={brand.id}
-                  className={`logo-flip flex items-center justify-center min-h-[85px] sm:min-h-[100px] px-3 py-4 border-neutral-200 ${
-                    idx !== rowBrands.length - 1
-                      ? 'border-r'
-                      : ''
-                  }`}
-                  style={{
-                    animationDelay: `${logoIndex * 2}s`,
-                    animationDuration: `${totalBrands * 2}s`,
-                  }}
-                  title={brand.name}
-                >
-                  <ClientLogoImage
-                    name={brand.name}
-                    image={brand.image}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        );
-      })}
-
-    </div>
+</div>
   </div>
 </section>
 
